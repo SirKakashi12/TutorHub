@@ -1,12 +1,13 @@
 import 'react-native-url-polyfill/auto';
 import { createClient } from '@supabase/supabase-js';
 
-
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-// now do the same for the publishable key
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-if (!url /* or the key is missing */) {
-  // throw an Error that names both variables and mentions .env
+if (!url || !key) {
+  throw new Error(
+    'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Check your .env file.'
+  );
 }
 
-export const supabase = createClient(/* your two values */);
+export const supabase = createClient(url, key);
