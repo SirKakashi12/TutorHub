@@ -1,6 +1,6 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { sessions } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 import BookSessionScreen from '@/screens/BookSessionScreen';
 import SessionDetailsScreen from '@/screens/SessionDetailsScreen';
 import { colors } from '@/theme';
@@ -10,6 +10,7 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
+const { sessions } = useSessions();
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: colors.navy }, headerTintColor: '#fff' }}>

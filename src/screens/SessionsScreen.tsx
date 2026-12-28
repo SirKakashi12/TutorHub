@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import FilterChip from '@/components/FilterChip';
 import SessionCard from '@/components/SessionCard';
-import { sessions } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 import type { RootStackParamList } from '@/navigation/types';
 import { colors } from '@/theme';
 import { filterSessions, type CategoryFilter } from '@/utils/filterSessions';
@@ -13,6 +13,7 @@ const categories: CategoryFilter[] = ['All', 'Programming', 'Math', 'Science', '
 
 export default function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { sessions } = useSessions();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('All');
   const [refreshing, setRefreshing] = useState(false);
