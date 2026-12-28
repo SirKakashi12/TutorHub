@@ -51,8 +51,13 @@ export default function MyBookingsScreen() {
                 <Text style={styles.secondaryText}>{item.checked_in ? 'Checked in' : checkIn.isPending ? 'Checking...' : 'Check in'}</Text>
               </Pressable>
               <Pressable disabled={reminder.isPending} style={styles.secondary}
-                onPress={() => reminder.mutate({ bookingId: item.id, subject: item.session!.subject, room: item.session!.room },
-                  { onSuccess: (result) => Alert.alert('Reminder', result) })}>
+                onPress={() => reminder.mutate({
+                  bookingId: item.id,
+                  subject: item.session!.subject,
+                  room: item.session!.room,
+                  day: item.session!.day,
+                  startTime: item.session!.start_time,
+                }, { onSuccess: (result) => Alert.alert('Reminder', result) })}>
                 <Text style={styles.secondaryText}>{reminder.isPending ? 'Please wait...' : 'Toggle reminder'}</Text>
               </Pressable>
             </>
