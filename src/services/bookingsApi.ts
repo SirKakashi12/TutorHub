@@ -18,9 +18,12 @@ export async function getBookings(): Promise<Booking[]> {
   if (error) throw new Error('Unable to load your bookings. Please try again.');
 
   const sessions = await getSessions();
-  const sessionById = new Map(sessions.map((session) => [session.id, session]));
+  const sessionById = new Map<number, import('@/types/tutoring').TutorSession>(
+    sessions.map((session) => [session.id, session] as const)
+  );
+  const rows = (data ?? []) as unknown as Omit<Booking, 'session'>[];
 
-  return (data as unknown as Omit<Booking, 'session'>[]).map((booking) => ({
+  return rows.map((booking) => ({
     ...booking,
     session: sessionById.get(booking.session_id) ?? null,
   }));
@@ -44,5 +47,9 @@ export async function createBooking(input: CreateBookingInput): Promise<void> {
 export async function cancelBooking(bookingId: number): Promise<void> {
   const { error } = await supabase.from('bookings').delete().eq('id', bookingId);
   if (error) throw new Error('Unable to cancel this booking. Please try again.');
-  await cancelSessionReminder(bookingId);
+  try {
+    await cancelSessionReminder(bookingId);
+  } catch {
+    // The booking is already deleted; a device reminder failure must not undo that result.
+  }
 }
