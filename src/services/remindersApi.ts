@@ -2,12 +2,35 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-const reminderKey = (bookingId: number) => `tutorhub-reminder-${bookingId}`;
+const reminderKey = (bookingId: number) => `tutorhub-reminder-${bookingId}';
+const weekdayIndex: Record<string, number> = {
+  Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+};
+
+function getNextReminderDate(day: string, startTime: string): Date {
+  const [hourText, minuteText] = startTime.split(':');
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const targetDay = weekdayIndex[day];
+  if (targetDay === undefined || !Number.isInteger(hour) || !Number.isInteger(minute)) {
+    throw new Error('This session has an invalid schedule.');
+  }
+
+  const now = new Date();
+  const reminder = new Date(now);
+  const daysUntil = (targetDay - now.getDay() + 7) % 7;
+  reminder.setDate(now.getDate() + daysUntil);
+  reminder.setHours(hour, minute - 15, 0, 0);
+  if (reminder.getTime() <= now.getTime()) reminder.setDate(reminder.getDate() + 7);
+  return reminder;
+}
 
 export async function toggleSessionReminder(
   bookingId: number,
   subject: string,
-  room: string
+  room: string,
+  day: string,
+  startTime: string
 ): Promise<string> {
   const key = reminderKey(bookingId);
   const savedId = await AsyncStorage.getItem(key);
@@ -38,15 +61,16 @@ export async function toggleSessionReminder(
     return 'A reminder is already scheduled for this booking.';
   }
 
+  const date = getNextReminderDate(day, startTime);
   const identifier = await Notifications.scheduleNotificationAsync({
     content: {
       title: `Tutoring reminder: ${subject}`,
-      body: `Your session is in ${room}.`,
+      body: `Your session starts soon in ${room}.`,
       data: { bookingId },
     },
-    trigger: null,
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
   });
 
   await AsyncStorage.setItem(key, identifier);
-  return 'Reminder scheduled. It will appear as a local notification now.';
+  return `Reminder scheduled for ${date.toLocaleString()}.`;
 }
