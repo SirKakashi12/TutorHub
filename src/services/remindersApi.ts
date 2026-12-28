@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
 
 const reminderKey = (bookingId: number) => `tutorhub-reminder-${bookingId}`;
 
@@ -16,13 +15,6 @@ export async function toggleSessionReminder(
     await Notifications.cancelScheduledNotificationAsync(savedId);
     await AsyncStorage.removeItem(key);
     return 'Reminder cancelled.';
-  }
-
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('tutoring-reminders', {
-      name: 'Tutoring reminders',
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
   }
 
   const current = await Notifications.getPermissionsAsync();
@@ -50,7 +42,6 @@ export async function toggleSessionReminder(
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 10,
-      channelId: 'tutoring-reminders',
     },
   });
 
