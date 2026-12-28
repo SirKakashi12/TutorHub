@@ -55,8 +55,6 @@ export default function MyBookingsScreen() {
                   bookingId: item.id,
                   subject: item.session!.subject,
                   room: item.session!.room,
-                  day: item.session!.day,
-                  startTime: item.session!.start_time,
                 }, { onSuccess: (result) => Alert.alert('Reminder', result) })}>
                 <Text style={styles.secondaryText}>{reminder.isPending ? 'Please wait...' : 'Toggle reminder'}</Text>
               </Pressable>
