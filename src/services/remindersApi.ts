@@ -51,7 +51,10 @@ export async function toggleSessionReminder(
   const current = await Notifications.getPermissionsAsync();
   const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
   if (!permission.granted) {
-    throw new Error('Notification permission was not granted. Enable notifications in device settings to schedule reminders.');
+    if (!permission.canAskAgain) {
+      throw new Error('Notification permission is blocked. Enable it in device settings, then try again.');
+    }
+    throw new Error('Notification permission was not granted.');
   }
 
   const existing = await Notifications.getAllScheduledNotificationsAsync();
@@ -68,9 +71,22 @@ export async function toggleSessionReminder(
       body: `Your session starts soon in ${room}.`,
       data: { bookingId },
     },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date,
+      channelId: 'tutoring-reminders',
+    },
   });
 
   await AsyncStorage.setItem(key, identifier);
   return `Reminder scheduled for ${date.toLocaleString()}.`;
+}
+
+export async function cancelSessionReminder(bookingId: number): Promise<void> {
+  const key = reminderKey(bookingId);
+  const savedId = await AsyncStorage.getItem(key);
+  if (savedId) {
+    await Notifications.cancelScheduledNotificationAsync(savedId);
+    await AsyncStorage.removeItem(key);
+  }
 }
