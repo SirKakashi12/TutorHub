@@ -9,22 +9,22 @@ const session: TutorSession = {
 };
 
 describe('SessionCard', () => {
-  test('renders subject, tutor, category, and schedule', () => {
-    const { getByText } = render(<SessionCard session={session} booked={false} onPress={jest.fn()} />);
-    expect(getByText('Data Structures')).toBeTruthy();
-    expect(getByText('Programming, Ana Cruz')).toBeTruthy();
-    expect(getByText('Mon 09:00 to 10:00')).toBeTruthy();
+  test('renders subject, tutor, category, and schedule', async () => {
+    const result = await render(<SessionCard session={session} booked={false} onPress={jest.fn()} />);
+    expect(result.getByText('Data Structures')).toBeTruthy();
+    expect(result.getByText('Programming, Ana Cruz')).toBeTruthy();
+    expect(result.getByText('Mon 09:00 to 10:00')).toBeTruthy();
   });
 
-  test('shows the Booked badge when booked', () => {
-    const { getByText } = render(<SessionCard session={session} booked onPress={jest.fn()} />);
-    expect(getByText('Booked')).toBeTruthy();
+  test('shows the Booked badge when booked', async () => {
+    const result = await render(<SessionCard session={session} booked onPress={jest.fn()} />);
+    expect(result.getByText('Booked')).toBeTruthy();
   });
 
-  test('calls onPress when pressed', () => {
+  test('calls onPress when pressed', async () => {
     const onPress = jest.fn();
-    const { getByText } = render(<SessionCard session={session} booked={false} onPress={onPress} />);
-    fireEvent.press(getByText('Data Structures'));
+    const result = await render(<SessionCard session={session} booked={false} onPress={onPress} />);
+    await fireEvent.press(result.getByText('Data Structures'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
