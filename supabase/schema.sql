@@ -39,3 +39,42 @@ values
    'Logic, sets, and proofs with step-by-step solutions.'),
   ('Database Systems', 'Ivan Garcia, BSIT 4', 'Programming', 'Sat', '08:00', '10:00', 'ICT Building, Lab 3', 8.4542, 124.6319, 7, '#DC2626',
    'ER diagrams, normalization, and SQL queries for your project.');
+
+
+-- Bookings: each authenticated user owns their own booking records.
+create table if not exists public.bookings (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  session_id bigint not null references public.sessions(id) on delete cascade,
+  student_id text not null check (student_id ~ '^[0-9]{10}$'),
+  topic text not null check (char_length(trim(topic)) >= 5),
+  checked_in boolean not null default false,
+  created_at timestamptz not null default now(),
+  constraint bookings_user_session_unique unique (user_id, session_id)
+);
+
+alter table public.bookings enable row level security;
+
+-- Recreate only these named policies so this section can be safely rerun.
+drop policy if exists "Users can read their own bookings" on public.bookings;
+create policy "Users can read their own bookings"
+  on public.bookings for select to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can create their own bookings" on public.bookings;
+create policy "Users can create their own bookings"
+  on public.bookings for insert to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own bookings" on public.bookings;
+create policy "Users can update their own bookings"
+  on public.bookings for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own bookings" on public.bookings;
+create policy "Users can delete their own bookings"
+  on public.bookings for delete to authenticated
+  using (auth.uid() = user_id);
+
+grant select, insert, update, delete on table public.bookings to authenticated;
