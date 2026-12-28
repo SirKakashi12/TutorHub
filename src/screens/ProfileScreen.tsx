@@ -59,9 +59,14 @@ export default function ProfileScreen() {
         style: 'destructive',
         onPress: async () => {
           setPending(true);
-          const result = await signOut();
-          setPending(false);
-          if (result.error) Alert.alert('Unable to log out', 'Please try again.');
+          try {
+            const result = await signOut();
+            if (result.error) Alert.alert('Unable to log out', 'Please try again.');
+          } catch {
+            Alert.alert('Unable to log out', 'Check your connection and try again.');
+          } finally {
+            setPending(false);
+          }
         },
       },
     ]);
