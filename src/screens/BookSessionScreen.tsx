@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import FormField from '../components/FormField';
-import { sessions } from '../data/sessions';
-import type { RootStackParamList } from '../navigation/types';
-import { colors } from '../theme';
+import FormField from '@/components/FormField';
+import { sessions } from '@/data/sessions';
+import type { RootStackParamList } from '@/navigation/types';
+import { colors } from '@/theme';
+
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookSession'>;
 type Errors = { studentId?: string; topic?: string };

@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import FilterChip from '../components/FilterChip';
-import SessionCard from '../components/SessionCard';
-import { sessions } from '../data/sessions';
-import type { RootStackParamList } from '../navigation/types';
-import { colors } from '../theme';
-import { filterSessions, type CategoryFilter } from '../utils/filterSessions';
+import FilterChip from '@/components/FilterChip';
+import SessionCard from '@/components/SessionCard';
+import { sessions } from '@/data/sessions';
+import type { RootStackParamList } from '@/navigation/types';
+import { colors } from '@/theme';
+import { filterSessions, type CategoryFilter } from '@/utils/filterSessions';
 
 const categories: CategoryFilter[] = ['All', 'Programming', 'Math', 'Science', 'Languages', 'Business'];
 

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors } from '../theme';
+import { colors } from '@/theme';
 
 type Props = { label: string; selected: boolean; onPress: () => void };
 

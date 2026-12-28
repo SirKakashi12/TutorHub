@@ -1,6 +1,6 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme';
-import type { TutorSession } from '../types/tutoring';
+import { colors } from '@/theme';
+import type { TutorSession } from '@/types/tutoring';
 
 type Props = { session: TutorSession; booked: boolean; onPress: () => void };
 

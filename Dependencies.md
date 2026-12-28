@@ -1,4 +1,4 @@
-## Dependencies
+# Dependencies
 
 Install only the necessary packages for Stage 1.
 
