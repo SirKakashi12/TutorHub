@@ -27,6 +27,18 @@ export default function BookSessionScreen({ route, navigation }: Props) {
     .filter((item): item is NonNullable<typeof item> => item !== null);
   const conflict = session ? hasConflict(session, bookedSessions) : null;
 
+  const submitBooking = () => {
+    if (!session) return;
+    booking.mutate(
+      { sessionId: session.id, studentId, topic: topic.trim() },
+      {
+        onSuccess: () => Alert.alert('Booking submitted', 'Your tutoring session has been booked.', [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ]),
+      }
+    );
+  };
+
   const submit = () => {
     const next: Errors = {};
     if (!/^\d{10}$/.test(studentId)) next.studentId = 'Enter exactly 10 digits.';
@@ -39,21 +51,14 @@ export default function BookSessionScreen({ route, navigation }: Props) {
         'Schedule conflict',
         `This session overlaps with ${conflict.subject} on ${conflict.day}, ${conflict.start_time} to ${conflict.end_time}. You can choose another session or book anyway.`,
         [
-          { text: 'Choose another session', style: 'cancel' },
-          { text: 'Book anyway', onPress: () => setAllowConflict(true) },
+          { text: 'Go back', style: 'cancel', onPress: () => navigation.goBack() },
+          { text: 'Book anyway', onPress: () => { setAllowConflict(true); submitBooking(); } },
         ]
       );
       return;
     }
 
-    booking.mutate(
-      { sessionId: session.id, studentId, topic: topic.trim() },
-      {
-        onSuccess: () => Alert.alert('Booking submitted', 'Your tutoring session has been booked.', [
-          { text: 'OK', onPress: () => navigation.goBack() },
-        ]),
-      }
-    );
+    submitBooking();
   };
 
   return (
