@@ -20,7 +20,7 @@ export default function RegisterScreen({ navigation }: Props) {
 
   const submit = async () => {
     const next: Errors = {};
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = 'Enter a valid email address.';
     }
     if (password.length < 6) next.password = 'Password must be at least 6 characters.';
