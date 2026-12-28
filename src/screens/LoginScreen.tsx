@@ -27,9 +27,14 @@ export default function LoginScreen({ navigation }: Props) {
     }
 
     setPending(true);
-    const result = await signIn(email.trim(), password);
-    setPending(false);
-    if (result.error) setError('Unable to sign in. Check your email and password, then try again.');
+    try {
+      const result = await signIn(email.trim(), password);
+      if (result.error) setError('Unable to sign in. Check your email and password, then try again.');
+    } catch {
+      setError('Unable to connect to the authentication service. Check your internet connection.');
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
