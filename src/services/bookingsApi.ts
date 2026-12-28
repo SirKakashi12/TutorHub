@@ -1,6 +1,7 @@
 import { supabase } from '@/services/supabase';
 import { getSessions } from '@/services/sessionsApi';
 import type { Booking } from '@/types/booking';
+import { cancelSessionReminder } from '@/services/remindersApi';
 
 type CreateBookingInput = {
   sessionId: number;
@@ -43,4 +44,5 @@ export async function createBooking(input: CreateBookingInput): Promise<void> {
 export async function cancelBooking(bookingId: number): Promise<void> {
   const { error } = await supabase.from('bookings').delete().eq('id', bookingId);
   if (error) throw new Error('Unable to cancel this booking. Please try again.');
+  await cancelSessionReminder(bookingId);
 }
