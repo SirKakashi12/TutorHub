@@ -5,7 +5,7 @@ import { useBookings } from '@/hooks/useBookings';
 import type { TutorSession } from '@/types/tutoring';
 
 jest.mock('@/hooks/useSessions');
-jest.mock('@/hooks/useBookings');
+jest.mock('@/hooks/useBookings', () => ({ useBookings: jest.fn() }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn() }),
 }));
