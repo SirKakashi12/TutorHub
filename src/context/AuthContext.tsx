@@ -1,17 +1,65 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { AuthError, Session } from '@supabase/supabase-js';
+import { supabase } from '@/services/supabase';
 
-// Placeholder shape. Stage 4 replaces it with the Session type from Supabase.
-export type AuthSession = { user: { id: string; email?: string } };
-
-type AuthContextValue = { session: AuthSession | null; loading: boolean };
+type AuthContextValue = {
+  session: Session | null;
+  loading: boolean;
+  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
+  signUp: (email: string, password: string) => Promise<{
+    error: AuthError | null;
+    needsEmailConfirmation: boolean;
+  }>;
+  signOut: () => Promise<{ error: AuthError | null }>;
+};
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-// No real authentication yet: nobody is signed in and there is nothing to load.
-const signedOut: AuthContextValue = { session: null, loading: false };
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  return <AuthContext.Provider value={signedOut}>{children}</AuthContext.Provider>;
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+      if (!error) setSession(data.session);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const signIn = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error };
+  };
+
+  const signUp = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    return { error, needsEmailConfirmation: !error && !data.session };
+  };
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    return { error };
+  };
+
+  return (
+    <AuthContext.Provider value={{ session, loading, signIn, signUp, signOut }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {
