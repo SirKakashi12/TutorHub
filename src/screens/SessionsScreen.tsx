@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import FilterChip from '@/components/FilterChip';
 import SessionCard from '@/components/SessionCard';
 import { useSessions } from '@/hooks/useSessions';
 import type { RootStackParamList } from '@/navigation/types';
+import { useFilterStore } from '@/store/useFilterStore';
 import { colors } from '@/theme';
 import { filterSessions, type CategoryFilter } from '@/utils/filterSessions';
 
@@ -14,8 +15,11 @@ const categories: CategoryFilter[] = ['All', 'Programming', 'Math', 'Science', '
 export default function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { sessions } = useSessions();
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<CategoryFilter>('All');
+  const query = useFilterStore((state) => state.query);
+  const category = useFilterStore((state) => state.category);
+  const setQuery = useFilterStore((state) => state.setQuery);
+  const setCategory = useFilterStore((state) => state.setCategory);
+  const clear = useFilterStore((state) => state.clear);
   const [refreshing, setRefreshing] = useState(false);
   const visible = filterSessions(sessions, query, category);
 
@@ -45,7 +49,14 @@ export default function SessionsScreen() {
           <SessionCard session={item} booked={false}
             onPress={() => navigation.navigate('SessionDetails', { sessionId: item.id })} />
         )}
-        ListHeaderComponent={<Text style={styles.count}>Sessions: {visible.length} of {sessions.length}</Text>}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.count}>Sessions: {visible.length} of {sessions.length}</Text>
+            <Pressable onPress={clear} style={({ pressed }) => [styles.clear, pressed && styles.pressed]}>
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          </View>
+        }
         ListEmptyComponent={<Text style={styles.empty}>No sessions match your search.</Text>}
         refreshing={refreshing}
         onRefresh={refresh}
@@ -62,6 +73,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border, backgroundColor: colors.card, color: colors.text,
   },
   chips: { paddingHorizontal: 16, gap: 8 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   count: { margin: 16, marginBottom: 10, color: colors.muted },
+  clear: { paddingHorizontal: 16, paddingVertical: 10 },
+  clearText: { color: colors.blue, fontWeight: '600' },
+  pressed: { opacity: 0.7 },
   empty: { textAlign: 'center', marginTop: 40, color: colors.muted },
 });
