@@ -30,12 +30,17 @@ export default function RegisterScreen({ navigation }: Props) {
     if (Object.keys(next).length > 0) return;
 
     setPending(true);
-    const result = await signUp(email.trim(), password);
-    setPending(false);
-    if (result.error) {
-      setMessage('Unable to create your account. Check the details or try another email address.');
-    } else if (result.needsEmailConfirmation) {
-      setMessage('Account created. Check your email for the confirmation link, then log in.');
+    try {
+      const result = await signUp(email.trim(), password);
+      if (result.error) {
+        setMessage('Unable to create your account. Check the details or try another email address.');
+      } else if (result.needsEmailConfirmation) {
+        setMessage('Account created. Check your email for the confirmation link, then log in.');
+      }
+    } catch {
+      setMessage('Unable to connect to the authentication service. Check your internet connection.');
+    } finally {
+      setPending(false);
     }
   };
 
