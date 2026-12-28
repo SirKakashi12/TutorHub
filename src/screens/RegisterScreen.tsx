@@ -20,7 +20,7 @@ export default function RegisterScreen({ navigation }: Props) {
 
   const submit = async () => {
     const next: Errors = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
       next.email = 'Enter a valid email address.';
     }
     if (password.length < 6) next.password = 'Password must be at least 6 characters.';
@@ -33,12 +33,17 @@ export default function RegisterScreen({ navigation }: Props) {
     try {
       const result = await signUp(email.trim(), password);
       if (result.error) {
-        setMessage('Unable to create your account. Check the details or try another email address.');
+        setMessage(`Signup failed: ${result.error.message}`);
+        console.log('Supabase signup error:', result.error.message);
       } else if (result.needsEmailConfirmation) {
         setMessage('Account created. Check your email for the confirmation link, then log in.');
+      } else {
+        setMessage('Account created successfully. You can now continue.');
       }
-    } catch {
-      setMessage('Unable to connect to the authentication service. Check your internet connection.');
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'Unknown error';
+      setMessage(`Unable to connect to the authentication service: ${detail}`);
+      console.log('Supabase signup exception:', detail);
     } finally {
       setPending(false);
     }
