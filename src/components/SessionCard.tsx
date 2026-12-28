@@ -1,10 +1,16 @@
+import { memo } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme';
 import type { TutorSession } from '@/types/tutoring';
 
-type Props = { session: TutorSession; booked: boolean; onPress: () => void };
+type Props = {
+  session: TutorSession;
+  booked: boolean;
+  conflict?: boolean;
+  onPress: () => void;
+};
 
-export default function SessionCard({ session, booked, onPress }: Props) {
+function SessionCard({ session, booked, conflict = false, onPress }: Props) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={[styles.circle, { backgroundColor: session.color }]}>
@@ -16,10 +22,13 @@ export default function SessionCard({ session, booked, onPress }: Props) {
         <Text style={styles.schedule}>{session.day} {session.start_time} to {session.end_time}</Text>
         <Text style={styles.description} numberOfLines={2}>{session.description}</Text>
         {booked && <Text style={styles.badge}>Booked</Text>}
+        {conflict && <Text style={styles.conflictBadge}>Conflict</Text>}
       </View>
     </Pressable>
   );
 }
+
+export default memo(SessionCard);
 
 const styles = StyleSheet.create({
   card: {
@@ -41,5 +50,9 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, paddingVertical: 3,
     borderRadius: 10, overflow: 'hidden', backgroundColor: colors.navy, color: '#fff', fontSize: 12,
+  },
+  conflictBadge: {
+    alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, paddingVertical: 3,
+    borderRadius: 10, overflow: 'hidden', backgroundColor: '#FDE7C3', color: '#8A4B08', fontSize: 12, fontWeight: '700',
   },
 });
