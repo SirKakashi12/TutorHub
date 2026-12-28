@@ -24,21 +24,21 @@ describe('SessionsScreen', () => {
     });
   });
 
-  test('displays session information when data is available', () => {
+  test('displays session information when data is available', async () => {
     jest.mocked(useSessions).mockReturnValue({
       sessions: [session], isLoading: false, isError: false,
       refetch: jest.fn(), isRefetching: false,
     });
-    const { getByText } = render(<SessionsScreen />);
-    expect(getByText('Data Structures')).toBeTruthy();
+    const result = await render(<SessionsScreen />);
+    expect(result.getByText('Data Structures')).toBeTruthy();
   });
 
-  test('displays the error state when loading sessions fails', () => {
+  test('displays the error state when loading sessions fails', async () => {
     jest.mocked(useSessions).mockReturnValue({
       sessions: [], isLoading: false, isError: true,
       refetch: jest.fn(), isRefetching: false,
     });
-    const { getByText } = render(<SessionsScreen />);
-    expect(getByText('Unable to load sessions. Please check your connection and try again.')).toBeTruthy();
+    const result = await render(<SessionsScreen />);
+    expect(result.getByText('Unable to load sessions. Please check your connection and try again.')).toBeTruthy();
   });
 });
